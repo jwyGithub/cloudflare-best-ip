@@ -1,9 +1,11 @@
 """
-IP 地理信息查询：通过 ip-api.com/batch 批量获取 IP 的 countryCode / region。
+IP 地理信息查询：通过 Cloudflare 数据中心位置表（镜像 https://locations.nicoo.dpdns.org）
+将 colo/iata 机场码映射为 countryCode / region。
 """
 
 from __future__ import annotations
 
+import asyncio
 from typing import Any, Dict, List
 
 import httpx
@@ -13,6 +15,11 @@ from models import TestResult
 from utils.logging import get_logger
 
 logger = get_logger(__name__)
+
+# 地理信息来源：Cloudflare 数据中心位置表镜像
+_LOCATIONS_URL = "https://locations.nicoo.dpdns.org"
+_MAX_RETRIES = 3          # 最多重试次数
+_REQUEST_TIMEOUT = 10.0   # 单次请求超时时间（秒）
 
 
 class GeoInfo(BaseModel):
@@ -40,12 +47,26 @@ async def batch_geo_lookup(
 
     result: Dict[str, GeoInfo] = {}
 
-    async with httpx.AsyncClient(follow_redirects=True) as client:
-        resp = await client.get('https://speed.cloudflare.com/locations',headers={
-            'Referer': 'https://speed.cloudflare.com/'
-        })
-        resp.raise_for_status()
-        data: List[Dict[str, Any]] = resp.json()
+    async with httpx.AsyncClient(follow_redirects=True, timeout=_REQUEST_TIMEOUT) as client:
+        data: List[Dict[str, Any]] = []
+        for attempt in range(1, _MAX_RETRIES + 1):
+            try:
+                resp = await client.get(_LOCATIONS_URL, headers={
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                    'Accept': 'application/json',
+                })
+                resp.raise_for_status()
+                data = resp.json()
+                break
+            except (httpx.HTTPError, ValueError) as exc:
+                logger.warning(
+                    "地理信息查询失败 (第 {}/{} 次): {}", attempt, _MAX_RETRIES, exc
+                )
+                if attempt == _MAX_RETRIES:
+                    logger.error("地理信息查询重试 {} 次后仍失败，放弃", _MAX_RETRIES)
+                    raise
+                await asyncio.sleep(2 ** (attempt - 1))  # 退避: 1s, 2s
+
         for item in ips:
             location = next((loc for loc in data if loc['iata'] == item.colo), None)
             if location:
