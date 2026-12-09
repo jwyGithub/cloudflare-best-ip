@@ -25,7 +25,7 @@ def _parse_ip_entry(entry: str) -> tuple[str, str, str]:
     else:
         ip_port = entry
     ip, port = ip_port.rsplit(":", 1)
-    return ip, port, remark
+    return ip.strip("[]"), port, remark
 
 def _with_cache_buster(url: str) -> str:
     separator = "&" if "?" in url else "?"

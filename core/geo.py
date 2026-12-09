@@ -6,6 +6,8 @@ IP 地理信息查询：通过 Cloudflare 数据中心位置表（镜像 https:/
 from __future__ import annotations
 
 import asyncio
+import json
+from pathlib import Path
 from typing import Any, Dict, List
 
 import httpx
@@ -18,7 +20,8 @@ logger = get_logger(__name__)
 
 # 地理信息来源：Cloudflare 数据中心位置表镜像
 _LOCATIONS_URL = "https://locations.nicoo.dpdns.org"
-_MAX_RETRIES = 3          # 最多重试次数
+_LOCAL_LOCATIONS = Path(__file__).resolve().parent.parent / "config" / "locations.json"  # 在线查询失败时的本地兜底
+_MAX_RETRIES = 3        # 最多重试次数
 _REQUEST_TIMEOUT = 10.0   # 单次请求超时时间（秒）
 
 
@@ -63,8 +66,9 @@ async def batch_geo_lookup(
                     "地理信息查询失败 (第 {}/{} 次): {}", attempt, _MAX_RETRIES, exc
                 )
                 if attempt == _MAX_RETRIES:
-                    logger.error("地理信息查询重试 {} 次后仍失败，放弃", _MAX_RETRIES)
-                    raise
+                    logger.error("地理信息查询重试 {} 次后仍失败，改用本地 locations.json", _MAX_RETRIES)
+                    data = json.loads(_LOCAL_LOCATIONS.read_text(encoding="utf-8"))
+                    break
                 await asyncio.sleep(2 ** (attempt - 1))  # 退避: 1s, 2s
 
         for item in ips:

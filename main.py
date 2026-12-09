@@ -53,7 +53,8 @@ async def main() -> None:
     for r in top:
         geo = geo_map.get(r.ip)
         label = geo.label if geo and geo.status == "success" else r.colo
-        lines.append(f"{r.ip}:{r.port}#{label}-[{r.avg_time}ms]")
+        host = f"[{r.ip}]" if ":" in r.ip else r.ip
+        lines.append(f"{host}:{r.port}#{label}-[{r.avg_time}ms]")
 
     output_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

@@ -44,7 +44,8 @@ async def process_cidr(cidrs: list[str], config: Config) -> list[str]:
             attempts += 1
             ip = generate_random_ip_from_cidr(cidr)
             port = get_random_port(config.scan.ports)
-            entry = f"{ip}:{port}"
+            host = f"[{ip}]" if ":" in ip else ip  # IPv6 用方括号包裹，避免与端口冒号歧义
+            entry = f"{host}:{port}"
             if entry not in seen:
                 seen.add(entry)
                 result.append(entry)
