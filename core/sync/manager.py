@@ -36,6 +36,7 @@ async def sync_ips_from_config(
         local_path=local_path,
         config=config.github,
         timeout=timeout,
+        proxy=config.proxy,
     )
     if github_result is not None:
         results["github"] = github_result
@@ -44,6 +45,7 @@ async def sync_ips_from_config(
         local_path=local_path,
         config=config.cloudflare,
         timeout=timeout,
+        proxy=config.proxy,
     )
     if cloudflare_result is not None:
         results["cloudflare"] = cloudflare_result

@@ -30,6 +30,7 @@ async def sync_ips_to_cloudflare_dns(
     sub_domain: str | None,
     limit: int,
     timeout: float = 20.0,
+    proxy: str | None = None,
 ) -> dict[str, Any]:
     """
     将输出文件中的 IP 同步到 Cloudflare DNS A 记录。
@@ -54,7 +55,7 @@ async def sync_ips_to_cloudflare_dns(
         "Content-Type": "application/json",
     }
 
-    async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
+    async with httpx.AsyncClient(timeout=timeout, follow_redirects=True, proxy=proxy) as client:
         zone_id, domain = await _get_zone(client=client, headers=headers)
         record_name = _build_record_name(sub_domain=sub_domain, domain=domain)
         records = await _list_dns_records(
@@ -129,6 +130,7 @@ async def sync_ips_to_cloudflare_dns_from_config(
     local_path: str | Path,
     config: CloudflareSyncConfig | None,
     timeout: float = 20.0,
+    proxy: str | None = None,
 ) -> dict[str, Any] | None:
     """
     根据 Cloudflare 配置同步 DNS。
@@ -148,6 +150,7 @@ async def sync_ips_to_cloudflare_dns_from_config(
         sub_domain=config.sub_domain,
         limit=config.limit,
         timeout=timeout,
+        proxy=proxy,
     )
 
 

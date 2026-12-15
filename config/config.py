@@ -72,6 +72,7 @@ class EnvConfig(BaseModel):
     sync_cloudflare_sub_domain: str | None = None
     sync_cloudflare_token: str | None = None
     sync_cloudflare_limit: str | None = None
+    sync_proxy: str | None = None
 
     @classmethod
     def from_os(cls) -> "EnvConfig":
@@ -94,6 +95,7 @@ class EnvConfig(BaseModel):
             sync_cloudflare_sub_domain=_env_value("SYNC_CLOUDFLARE_SUB_DOMAIN"),
             sync_cloudflare_token=_env_value("SYNC_CLOUDFLARE_TOKEN"),
             sync_cloudflare_limit=_env_value("SYNC_CLOUDFLARE_LIMIT"),
+            sync_proxy=_env_value("SYNC_PROXY"),
         )
 
     def scan_sources(self) -> list[str] | None:
@@ -266,11 +268,13 @@ class SyncConfig(BaseModel):
 
     github: GitHubSyncConfig = Field(default_factory=GitHubSyncConfig)
     cloudflare: CloudflareSyncConfig = Field(default_factory=CloudflareSyncConfig)
+    proxy: str | None = None
 
     def resolve(self, env: EnvConfig) -> RuntimeSyncConfig:
         return RuntimeSyncConfig(
             github=self.github.resolve(env),
             cloudflare=self.cloudflare.resolve(env),
+            proxy=env.sync_proxy or self.proxy,
         )
 
 

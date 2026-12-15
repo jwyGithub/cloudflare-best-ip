@@ -66,6 +66,7 @@ Environment overrides:
 | `SYNC_CLOUDFLARE_SUB_DOMAIN` | DNS record name to update. Defaults to `@` for the zone apex |
 | `SYNC_CLOUDFLARE_LIMIT` | Max number of unique IPs to sync to Cloudflare DNS. Defaults to `10` |
 | `SYNC_CLOUDFLARE_TOKEN` | Cloudflare API token with Zone/DNS edit permissions |
+| `SYNC_PROXY` | Optional proxy for GitHub/Cloudflare sync. Supports `http://`, `https://`, `socks5://` (e.g. `socks5://user:pass@host:1080`) |
 
 ### GitHub Sync
 

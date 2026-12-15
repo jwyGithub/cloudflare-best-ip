@@ -34,6 +34,7 @@ async def sync_ips_to_github(
     branch: str = "main",
     commit_message: str = "chore: update ips.txt",
     timeout: float = 20.0,
+    proxy: str | None = None,
 ) -> dict[str, Any]:
     """
     将本地 IP 文件同步到 GitHub 仓库。
@@ -73,7 +74,7 @@ async def sync_ips_to_github(
         "X-GitHub-Api-Version": GITHUB_API_VERSION,
     }
 
-    async with httpx.AsyncClient(timeout=timeout, follow_redirects=True) as client:
+    async with httpx.AsyncClient(timeout=timeout, follow_redirects=True, proxy=proxy) as client:
         sha = await _get_remote_sha(client, api_url, headers, branch)
         payload: dict[str, Any] = {
             "message": commit_message,
@@ -100,6 +101,7 @@ async def sync_ips_to_github_from_config(
     local_path: str | Path,
     config: GitHubSyncConfig | None,
     timeout: float = 20.0,
+    proxy: str | None = None,
 ) -> dict[str, Any] | None:
     """
     根据 GitHub 配置同步 IP 文件。
@@ -125,6 +127,7 @@ async def sync_ips_to_github_from_config(
         branch=config.branch,
         commit_message=config.commit_message,
         timeout=timeout,
+        proxy=proxy,
     )
 
 

@@ -58,6 +58,7 @@ class CloudflareSyncConfig(BaseModel):
 class SyncConfig(BaseModel):
     github: Optional[GitHubSyncConfig] = None
     cloudflare: Optional[CloudflareSyncConfig] = None
+    proxy: Optional[str] = None  # http/https/socks5 代理，作用于所有同步请求
 
 
 class Config(BaseModel):
